@@ -77,14 +77,16 @@ const TEMALAR = ['d', 'b']; // public/tema.css'teki [data-tema] blokları
 const DEFAULTS = {
   event: {
     kurum: 'GençTek',
-    ad: 'EğitiJAM 2026',
-    donem: '2026', // vitrindeki yıl sekmesinin adı; geçmiş yıllar arşivde ayrı sekmelerde
+    ad: 'EğitiJAM 2027',
+    donem: '2027', // vitrindeki yıl sekmesinin adı; geçmiş yıllar arşivde ayrı sekmelerde
     altBaslik: 'K12 Oyun Geliştirme Maratonu',
-    tema: 'Tek Başına İşlemez',
-    tarih: '23-25 Ocak 2026',
-    baslangic: null,   // geri sayım: etkinliğin başlangıcı (ms), yoksa null
-    bitis: null,       // geri sayım: teslim/bitiş anı (ms)
-    aciklama: 'EğitiJAM, K12 öğrencilerini oyun sektörüyle tanıştırmak, oyun ekosistemini eğitim kurumları aracılığıyla büyütmek ve öğretmen-öğrenci etkileşimini güçlendirmek için düzenlenen 48 saatlik oyun geliştirme maratonudur. Takımlar danışman öğretmenleriyle birlikte verilen temaya uygun bir oyun geliştirir.',
+    tema: '',          // 2027 teması 28 Aralık'tan sonra belirlenir; Yönetim → Etkinlik'ten girilir
+    tarih: '29-30-31 Ocak 2027',
+    // Kaynak: "EğitiJAM 2027 paydaş ve taslak takvim" kılavuzu (1 Aralık 2026)
+    baslangic: Date.UTC(2027, 0, 29, 16, 0), // geri sayım: başlangıç canlı yayını, 29 Ocak 2027 19.00 (TR, UTC+3)
+    bitis: Date.UTC(2027, 0, 31, 20, 0),     // teslim son anı: oyunların yüklenmesi, 31 Ocak 2027 23.00 (TR)
+    basvuru: 'https://gameupturkiye.com/basvuru', // vitrindeki "Başvur" düğmesi; boşsa düğme görünmez
+    aciklama: "EğitiJAM K12 Oyun Geliştirme Maratonu, Türkiye genelinde öğrencilerin ve eğitimcilerin oyun geliştirme farkındalığını artırmak için “Eğitim Oyunla Başlar” sloganıyla düzenlenen 48 saatlik çevrim içi bir game jam’dir. Bu yıl beşincisi düzenlenen EğitiJAM, 29-30-31 Ocak 2027 tarihlerinde yapılır. Takımlar danışman öğretmenleriyle birlikte verilen temaya uygun bir oyun geliştirir.\n\nUNDP ICPSD ve HP’nin başlattığı GameUP Türkiye ile öğrenciler HP’nin genel eğitimlerinin ardından yapay zekâ ve Godot eğitimleri alır ve ücretsiz HP sertifikası kazanabilir. Başvurular 25 Ocak 2027’ye kadar gameupturkiye.com/basvuru adresinden yapılır.\n\nFinalistler 1 Mart 2027’de açıklanır. Finalist takımlar 15-16-17 Mart’ta İzmir’deki EğitiJAM Kampı’nda oyun sektöründen mentorların geri bildirimiyle oyunlarını geliştirir. Derece alan ekipler 15-16 Nisan’da GençTek Zirvesi’nde ödüllerini alır, oyunlar zirvede sergilenir.",
     kurallar: 'Her takım en fazla 5 öğrenci ve 1 danışman öğretmenden oluşur ve tek proje ile katılır.\nHerhangi bir oyun motoru kullanılabilir; son sürüm Windows PC\'de çalışmalıdır.\nHazır asset ve yapay zekâ desteği serbesttir, ancak ürün sayfasında belirtilmelidir.\nProje EğitiJAM sürecinde geliştirilmiş olmalıdır.\nÜrün sayfasında ekip üyeleri, rolleri, tanıtım metni ve oynanış videosu bulunmalıdır.\nÇalışmayan, virüs ya da riskli dosya içeren veya uygunsuz içerikli oyunlar değerlendirme dışı kalır.\nİçerik; insan haklarına, eşitlik ilkelerine ve KVKK\'ya uygun olmalı, reklam, şiddet, korku, argo ve cinsel içerik barındırmamalıdır.'
   },
   juries: [],
@@ -1304,15 +1306,33 @@ function zamanOf(v, ad) {
 }
 function setEvent(e) {
   const ev = {
-    kurum: str(e.kurum, 40), ad: str(e.ad, 80), donem: str(e.donem, 20) || String(new Date().getFullYear()),
+    kurum: str(e.kurum, 40), ad: str(e.ad, 80),
+    // yıl boşsa etkinliğin başlangıç yılı (hazırlık önceki yılın Aralık'ında başladığı için bugünün yılı değil)
+    donem: str(e.donem, 20) || String(new Date(zamanOf(e.baslangic, 'Başlangıç') || Date.now()).toLocaleString('en-US', { timeZone: 'Europe/Istanbul', year: 'numeric' })),
+    basvuru: str(e.basvuru, 300),
     altBaslik: str(e.altBaslik, 120), tema: str(e.tema, 120),
     tarih: str(e.tarih, 80), aciklama: str(e.aciklama, 4000), kurallar: str(e.kurallar, 8000),
     baslangic: zamanOf(e.baslangic, 'Başlangıç'), bitis: zamanOf(e.bitis, 'Bitiş')
   };
+  if (ev.basvuru && !urlOk(ev.basvuru)) fail(400, 'Başvuru bağlantısı http:// ya da https:// ile başlamalı');
   if (ev.baslangic && ev.bitis && ev.bitis <= ev.baslangic) fail(400, 'Bitiş, başlangıçtan sonra olmalı');
   CFG.event = ev;
   saveCfg();
 }
+
+// Bitiş anında teslim kendiliğinden kapanır. Her bitiş anı için yalnızca bir kez kapatılır:
+// yönetim ek süre için "Teslim açık" anahtarını yeniden açarsa bir daha kapatılmaz (ya da bitiş ileri alınır).
+function teslimOtoKapat() {
+  const b = CFG.event.bitis;
+  if (!b || Date.now() < b || CFG.teslimOtoKapanis === b) return;
+  CFG.teslimOtoKapanis = b;
+  // eski bir yıldan kalmış geçmiş bitiş (ör. 2026) teslimi kapatmasın: yalnızca yeni geçilen bitişte kapat
+  if (Date.now() - b > 6 * 3600e3) { saveCfg(); return; }
+  if (CFG.teslimAcik) { CFG.teslimAcik = false; console.log(`Teslim süresi doldu (${new Date(b).toISOString()}); teslim kapatıldı.`); }
+  saveCfg();
+}
+teslimOtoKapat();
+setInterval(teslimOtoKapat, 15e3).unref();
 
 // Jam geleneği: tema, başlangıç anına kadar yönetim dışındaki herkese boş gönderilir
 const temaGizli = () => !!(CFG.temaGizle && CFG.event.tema && CFG.event.baslangic && Date.now() < CFG.event.baslangic);

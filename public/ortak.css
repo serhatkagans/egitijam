@@ -117,6 +117,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
 /* Alt bilgi */
 .alt-bilgi { margin-top: 56px; padding: 26px 16px; text-align: center; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
 .alt-bilgi a { color: var(--muted); }
+.paydaslar { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 760px; margin: 0 auto 20px; padding: 18px 20px; background: #fff; border-radius: var(--yaricap-kutu); border: 1px solid var(--line); }
+.paydaslar img { display: block; width: 100%; height: auto; }
+.paydaslar img + img { width: 78%; }
 
 /* İlerleme çubuğu (yükleme) */
 .cubuk { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }

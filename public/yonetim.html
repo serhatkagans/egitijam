@@ -340,9 +340,10 @@
           </div>
           <div class="satir">
             <div><label class="l" for="eBas">Başlangıç <small>(geri sayım için, Türkiye saati)</small></label><input type="datetime-local" id="eBas"></div>
-            <div><label class="l" for="eBit">Bitiş / teslim son anı</label><input type="datetime-local" id="eBit"></div>
+            <div><label class="l" for="eBit">Bitiş / teslim son anı <small>(Türkiye saati)</small></label><input type="datetime-local" id="eBit"></div>
           </div>
-          <p class="yard">Vitrinde, takım ve mentör panellerinde geri sayım gösterilir: başlamadan önce başlangıca, etkinlik sürerken teslime. Boş bırakılırsa sayaç görünmez. Bitiş anında teslim kendiliğinden kapanmaz; Genel bakış'taki "Teslim açık" anahtarını kapatın.</p>
+          <label class="l" for="eBasvuru">Başvuru bağlantısı <small>(vitrinde "Başvur" düğmesi; boşsa görünmez)</small></label><input type="url" id="eBasvuru" maxlength="300" placeholder="https://gameupturkiye.com/basvuru">
+          <p class="yard">Vitrinde, takım ve mentör panellerinde geri sayım gösterilir: başlamadan önce başlangıca, etkinlik sürerken teslime. Boş bırakılırsa sayaç görünmez. Bitiş anında teslim kendiliğinden kapanır. Ek süre vermek için bitişi ileri alın ya da Genel bakış'taki "Teslim açık" anahtarını yeniden açın.</p>
           <label class="l" for="eAciklama">Etkinlik açıklaması</label><textarea id="eAciklama" rows="5" maxlength="4000"></textarea>
           <label class="l" for="eKurallar">Kurallar <small>(her satır bir madde)</small></label><textarea id="eKurallar" rows="9" maxlength="8000"></textarea>
           <div class="arac" style="margin-top:16px"><button class="btn" type="submit"><svg class="ik"><use href="ikonlar.svg#save"/></svg> Kaydet</button></div>
@@ -1049,10 +1050,12 @@ $('kEkle').onclick = () => { kriterSatiri(); kriterToplam(); };
 $('kKaydet').onclick = () => islem('PUT', 'kriterler', { list: kriterVerisi() }, 'Kriterler kaydedildi').catch(() => {});
 
 // ---- Etkinlik ----
-const EV = { eAd: 'ad', eDonem: 'donem', eKurum: 'kurum', eAlt: 'altBaslik', eTema: 'tema', eTarih: 'tarih', eAciklama: 'aciklama', eKurallar: 'kurallar' };
+const EV = { eAd: 'ad', eDonem: 'donem', eKurum: 'kurum', eAlt: 'altBaslik', eTema: 'tema', eTarih: 'tarih', eBasvuru: 'basvuru', eAciklama: 'aciklama', eKurallar: 'kurallar' };
 // datetime-local <-> ms (tarayıcının saat dilimiyle)
-const yerelZaman = ms => ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-const zamanMs = v => v ? new Date(v).getTime() : null;
+// datetime-local <-> ms, her zaman Türkiye saatiyle (UTC+3, yaz saati yok); yöneticinin bilgisayarının saat dilimi önemsiz
+const TR_FARK = 3 * 3600e3;
+const yerelZaman = ms => ms ? new Date(ms + TR_FARK).toISOString().slice(0, 16) : '';
+const zamanMs = v => v ? new Date(`${v.length === 16 ? v + ':00' : v}+03:00`).getTime() : null;
 function etkinlikCiz() {
   for (const [id, k] of Object.entries(EV)) $(id).value = D.event[k] || '';
   $('eBas').value = yerelZaman(D.event.baslangic); $('eBit').value = yerelZaman(D.event.bitis);

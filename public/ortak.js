@@ -149,7 +149,7 @@ const EJ = (() => {
     giris.forEach(a => a.classList.remove('hidden'));
   }
 
-  // Üst menüdeki marka: "EğitiJAM 2026" -> "Eğiti" + kırmızı "JAM 2026" (vitrinle aynı). Yanındaki küçük etiket (Mentör, Jüri) korunur.
+  // Üst menüdeki marka: "EğitiJAM 2027" -> "Eğiti" + kırmızı "JAM 2027" (vitrinle aynı). Yanındaki küçük etiket (Mentör, Jüri) korunur.
   function marka(ad) {
     const el = document.querySelector('.ust .ej'), m = String(ad || '').match(/^(.*?)(JAM.*)$/i);
     if (!el || !m) return;

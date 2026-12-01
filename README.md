@@ -12,6 +12,7 @@ Yapı ve görsel dil `../jürigenctek` uygulamasıyla aynıdır (GençTek kırm�
 | Dosya | Ne yapar |
 |---|---|
 | `baslat.bat` | Sunucuyu açar. İlk çalıştırmada `.env` dosyasını oluşturur ve yönetici şifresini sorar. |
+| `yayinla.bat` | Kodu https://aiotechs.cloud/egitijam adresine yayınlar; sunucudaki veriye dokunmaz (bkz. `DAGITIM.md`). |
 | `durdur.bat` | `.env`'deki porttaki (varsayılan 3100) sunucuyu kapatır. Başka programlara dokunmaz. |
 | `ornek-yukle.bat` | Vitrini denemek için 7 örnek takım (3'ü tarayıcıda oynanır), rozetler, 2 örnek mentör ve yazışmalar, itch.io'dan 2024–2025 arşivini ekler. Mentörlerin giriş bilgilerini ekrana yazar. Sunucu açık olmalı. Tekrar çalıştırılabilir. |
 | `ornek-sil.bat` | Örnek takımları ve mentörleri siler (kullanıcı adı `ornek1` …, `ornekmentor1` …). Gerçek kayıtlara dokunmaz. Arşiv kalır; Yönetim → Geçmiş yıllar'dan silinir. |
@@ -139,7 +140,7 @@ Discord'daki gibi kullanım:
 
 ## Puanlama
 
-Varsayılan kriterler EğitiJAM 2026 kurallarındaki gibidir (Yönetim → Kriterler'den değişir):
+Varsayılan kriterler EğitiJAM 2026-2027 kurallarındaki gibidir (Yönetim → Kriterler'den değişir):
 Tema ile Uyum 20, Oynanış 20, Naratif 20, Görsel Tasarım 20, İşitsel Tasarım 20 → **100**,
 artı Jüri Özel Seçimi / EğitiJAM Ruhu **+5 ek puan**. Sıralama, puan veren jürilerin
 toplamlarının ortalamasıdır.
@@ -193,7 +194,7 @@ Oyunların adı, kısa açıklaması, yapımcıları, platformu ve kapağı alı
 kopyalanır). Vitrinde yıl sekmeleri çıkar; kartlar oyunun itch.io sayfasını açar. Her oyuna rozet
 verilebilir ya da vitrinden gizlenebilir. Aynı jam'i yeniden aktarmak bilgileri günceller,
 rozet ve gizleme ayarlarını korur. Bu yılın oyunları ise **Yönetim → Etkinlik → Yıl** alanındaki
-sekmede (ör. 2026) görünür.
+sekmede (ör. 2027) görünür.
 
 ## Sınırlar
 

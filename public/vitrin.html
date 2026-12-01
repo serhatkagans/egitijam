@@ -206,6 +206,7 @@
       <div class="eylem belir" style="animation-delay:.4s">
         <a class="btn white lg" href="#oyunlar"><svg class="ik"><use href="ikonlar.svg#gamepad-2"/></svg> Oyunları keşfet</a>
         <a class="btn cam lg" href="#hakkinda">Etkinlik hakkında</a>
+        <a class="btn cam lg hidden" id="basvuruBtn" href="#" target="_blank" rel="noopener"><svg class="ik"><use href="ikonlar.svg#external-link"/></svg> Başvur</a>
       </div>
     </div>
     <div class="yelpaze bos belir" id="yelpaze" style="animation-delay:.3s">
@@ -279,7 +280,11 @@
 </main>
 
 <footer class="alt-bilgi">
-  <span id="altAd">EğitiJAM</span> · T.C. Millî Eğitim Bakanlığı Yenilik ve Eğitim Teknolojileri Genel Müdürlüğü · GençTek
+  <div class="paydaslar">
+    <img src="paydas-1.png" alt="Paydaşlar: MEB Yenilik ve Eğitim Teknolojileri Genel Müdürlüğü, EğitiJAM, GençTek, ETKİM, GameUP Türkiye" loading="lazy">
+    <img src="paydas-2.png" alt="HP, UNDP ICPSD, UNDP, Üretken Akademi, Kodla Büyü" loading="lazy">
+  </div>
+  <span id="altAd">EğitiJAM</span> · T.C. Millî Eğitim Bakanlığı Yenilik ve Eğitim Teknolojileri Genel Müdürlüğü · GençTek · GameUP Türkiye
 </footer>
 
 <script src="ortak.js"></script>
@@ -364,7 +369,7 @@ async function yukle() {
     window.temaUygula(d.tema);
     document.title = `${e.ad} · Oyun Vitrini`;
     const ad = e.ad || 'EğitiJAM';
-    // "EğitiJAM 2026" -> "Eğiti" + gölgeli "JAM" + alt satırda "2026"
+    // "EğitiJAM 2027" -> "Eğiti" + gölgeli "JAM" + alt satırda "2027"
     const m = ad.match(/^(.*?)(JAM)(.*)$/i);
     document.getElementById('baslik').innerHTML = m ? `${esc(m[1])}<span class="jam">${esc(m[2])}</span>${m[3].trim() ? `<span class="yil">${esc(m[3].trim())}</span>` : ''}` : esc(ad);
     document.getElementById('ustAd').innerHTML = m ? `${esc(m[1])}<span>${esc(m[2] + m[3])}</span>` : esc(ad);
@@ -381,6 +386,9 @@ async function yukle() {
     }
     document.getElementById('tarih').textContent = e.tarih || '';
     document.getElementById('tarihCip').classList.toggle('hidden', !e.tarih);
+    const bb = document.getElementById('basvuruBtn');
+    bb.classList.toggle('hidden', !/^https?:\/\//i.test(e.basvuru || ''));
+    if (e.basvuru) bb.href = e.basvuru;
     if (!window.sayacDur) window.sayacDur = EJ.geriSayim(document.getElementById('geriSayim'), e, d.simdi, { once: 'Etkinliğin başlamasına', sure: 'Teslime kalan süre' });
     document.getElementById('hAd').textContent = ad;
     document.getElementById('altAd').textContent = ad;
